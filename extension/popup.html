@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行间译 · 本地双语阅读</title>
+<link rel="stylesheet" href="popup.css">
+<script src="common.js" defer></script>
+<script src="popup.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon48.png" width="32" height="32" alt="">
+    <h1>行间译</h1>
+    <span class="local"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 9 8-3 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>仅在本机翻译</span>
+  </header>
+  <div class="languages">
+    <label><span id="from">原文</span><select aria-label="原文语言" id="source"></select></label>
+    <button id="swap" title="交换语言" aria-label="交换语言"><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
+    <label>译文<select aria-label="译文语言" id="target"></select></label>
+  </div>
+  <button id="go" disabled>
+    <svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2m4 0q-1 8-10 12M6 9q1 3.5 5 6m1 6 5-12 5 12m-8.5-4h7"/></svg>
+    <span>正在检查…</span><kbd hidden></kbd>
+  </button>
+  <progress hidden max="1"></progress>
+  <div role="status" id="status"></div>
+  <section>
+    <div class="row">
+      <h2>译文样式</h2>
+      <div class="styles" role="group" aria-label="译文样式">
+        <button data-style="line">竖线</button><button data-style="tint">底色</button><button data-style="plain">纯文本</button>
+      </div>
+    </div>
+    <div id="preview" data-mode="line">
+      <div lang="en">Beyond the mountains</div>
+      <span>群山之外</span>
+    </div>
+    <label class="row site">
+      <span><b>自动翻译此网站</b><small id="domain"></small></span>
+      <input type="checkbox" id="auto" role="switch" disabled>
+    </label>
+    <footer><svg viewBox="0 0 24 24"><path d="m5 3 14 9-6 1 4 6-3 2-4-7-5 5Z"/></svg>选中网页文字，右键即可翻译</footer>
+  </section>
+</main>
+</body></html>

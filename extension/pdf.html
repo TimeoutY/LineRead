@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行间译 · PDF 双语阅读</title>
+<link rel="stylesheet" href="pdf.css">
+<script src="common.js" defer></script>
+<script type="module" src="pdf.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icon48.png" width="32" height="32" alt="">行间译 <span>PDF</span></div>
+  <nav aria-label="翻页">
+    <button id="prev" title="上一页（←）" aria-label="上一页" disabled><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <input id="number" inputmode="numeric" maxlength="6" aria-label="跳到页码" disabled><span id="total">/ —</span>
+    <button id="next" title="下一页（→）" aria-label="下一页" disabled><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  </nav>
+  <div class="tools"><button id="sync" aria-pressed="true" title="同步左右两栏的滚动位置"><svg viewBox="0 0 24 24"><path d="M9 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M15 10a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg>同步滚动</button>
+    <button id="open">打开文件</button><input type="file" id="file" accept="application/pdf,.pdf" hidden>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="heading"><b>原文</b><span id="name"></span></div>
+    <div class="scroll" id="original" tabindex="0"><div id="paper"></div></div>
+  </section>
+  <section>
+    <div class="heading"><b id="target">译文</b><span id="status" role="status">正在读取 PDF…</span><button id="prepare" hidden>准备语言包</button></div>
+    <div class="scroll" id="translation" tabindex="0"><article id="text" dir="auto"></article></div>
+  </section>
+</main>
+</body></html>
