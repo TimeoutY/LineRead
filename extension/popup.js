@@ -1,5 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const source = $('#source'), target = $('#target'), auto = $('#auto'), go = $('#go');
+const full = $('#full');
 const statusLine = $('#status'), progress = $('progress');
 const params = new URLSearchParams(location.search);
 const setup = params.has('sourceLanguage');
@@ -14,6 +15,8 @@ function status(text, error = false) {
 function button(text, disabled = false) {
   $('#go span').textContent = text;
   go.disabled = disabled;
+  full.hidden = setup || !pattern || disabled;
+  $('#full span').textContent = state?.full ? '切换为双语阅读' : '整页翻译 · 仅看译文';
   $('kbd').hidden = disabled || !$('kbd').textContent;
 }
 
@@ -28,7 +31,7 @@ async function refresh() {
   status('');
   if (state?.active) {
     button('恢复原文');
-    status('已翻译 ' + state.count + ' 段，滚动时继续翻译');
+    status((state.full ? '整页翻译 · ' : '双语阅读 · ') + '已翻译 ' + state.count + ' 处');
     return;
   }
   const options = pair();
@@ -51,10 +54,11 @@ async function refresh() {
   } else if (setup) {
     button('语言包已就绪', true);
     status('请返回原网页，重新执行翻译。');
-  } else button('翻译此页');
+  } else button('双语阅读');
 }
 
 function lock(busy) {
+  full.disabled = busy;
   source.disabled = target.disabled = $('#swap').disabled = busy || setup;
   auto.disabled = busy || setup || !pattern;
 }
@@ -90,7 +94,7 @@ async function init() {
       go.onclick = async () => { await readPDF(tab); window.close(); };
       return;
     }
-    detected = await detect(tab.id);
+    detected = await detect(tab.id, null, prefs.target);
     state = await sendToPage(tab.id, {action:'state'});
     pattern = url.protocol + '//' + url.hostname + '/*';
     siteId = 'site-' + encodeURIComponent(pattern);
@@ -113,6 +117,7 @@ async function init() {
 async function change() {
   await chrome.storage.local.set({source:source.value, target:target.value});
   if (state?.active) state = await sendToPage(tab.id, {action:'stop'});
+  if (source.value === 'auto') detected = await detect(tab.id, null, target.value);
   await refresh();
 }
 
@@ -154,18 +159,23 @@ auto.onchange = async () => {
   } finally { auto.disabled = false; }
 };
 
-go.onclick = async () => {
+full.onclick = () => runTranslation(!state?.full);
+go.onclick = () => runTranslation(setup && params.get('full') === 'true', true);
+
+async function runTranslation(only, primary = false) {
   lock(true);
   try {
-    if (state?.active) {
+    if (primary && state?.active) {
       state = await sendToPage(tab.id, {action:'stop'});
       await refresh();
       return;
     }
     const options = pair();
+    const start = {action:'start', pair:options, style:prefs.style, full:only,
+      autoSource:setup ? params.get('autoSource') === 'true' : source.value === 'auto'};
     if (!setup && needsPack) {
       const [{documentId}] = await chrome.scripting.executeScript({target:{tabId:tab.id}, func:() => true});
-      const query = new URLSearchParams({...options, tabId:tab.id, documentId});
+      const query = new URLSearchParams({...options, tabId:tab.id, documentId, full:only, autoSource:start.autoSource});
       await chrome.tabs.create({url:'popup.html?' + query});
       window.close();
       return;
@@ -190,13 +200,13 @@ go.onclick = async () => {
       status('请返回原网页，重新执行翻译。');
       if (params.has('documentId')) {
         const sent = await chrome.tabs.sendMessage(Number(params.get('tabId')),
-          {action:'start', pair:options, style:prefs.style},
+          start,
           {documentId:params.get('documentId')}).catch(() => null);
-        if (sent?.active) status('原网页已开始双语翻译，可以关闭此标签页。');
+        if (sent?.active) status('原网页已开始翻译，可以关闭此标签页。');
       }
       return;
     }
-    state = await sendToPage(tab.id, {action:'start',pair:options,style:prefs.style});
+    state = await sendToPage(tab.id, start);
     window.close();
   } catch (err) {
     button('重试');
@@ -206,7 +216,7 @@ go.onclick = async () => {
     progress.hidden = true;
     lock(false);
   }
-};
+}
 
 init().catch(() => {
   button('暂时无法使用', true);

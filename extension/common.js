@@ -15,7 +15,7 @@ function normalize(lang) {
   return Object.hasOwn(languages, code) ? code : null;
 }
 
-async function detect(tabId, selection) {
+async function detect(tabId, selection, target) {
   if (selection) {
     const result = await chrome.i18n.detectLanguage(selection);
     const lang = normalize(result.languages[0]?.language);
@@ -25,9 +25,19 @@ async function detect(tabId, selection) {
     if (/\p{Script=Han}/u.test(selection)) return 'zh';
   }
   const [{result}] = await chrome.scripting.executeScript({
-    target:{tabId}, func:() => document.documentElement.lang
+    target:{tabId}, func:() => {
+      const page = document.documentElement.lang;
+      if (!/(^|\.)(x|twitter)\.com$/i.test(location.hostname)) return {page};
+      const posts = [...document.querySelectorAll('[data-testid="tweetText"],article div[dir="auto"][lang]')];
+      return {page, languages:posts.map(el => el.lang)};
+    }
   });
-  const page = normalize(result) || normalize(await chrome.tabs.detectLanguage(tabId));
+  const page = normalize(result.page) || normalize(await chrome.tabs.detectLanguage(tabId));
+  if (result.languages && !selection) {
+    const sources = result.languages.map(normalize).filter(lang => lang && lang !== target);
+    return sources.find(lang => lang === 'en') || sources[0] ||
+      (page && page !== target ? page : target === 'en' ? 'zh' : 'en');
+  }
   if (selection && /^\p{ASCII}+$/u.test(selection) && ['zh','zh-Hant','ko','ja'].includes(page)) return 'en';
   return page || 'en';
 }

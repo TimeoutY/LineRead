@@ -23,9 +23,9 @@ async function translate(message) {
 async function run(tabId, action, text) {
   if (action === 'auto' && await isPDF(await chrome.tabs.get(tabId))) return;
   const prefs = await chrome.storage.local.get(defaults);
-  const sourceLanguage = prefs.source === 'auto' ? await detect(tabId, text) : prefs.source;
+  const sourceLanguage = prefs.source === 'auto' ? await detect(tabId, text, prefs.target) : prefs.source;
   const pair = {sourceLanguage, targetLanguage:prefs.target};
-  return sendToPage(tabId, {action, pair, style:prefs.style, text});
+  return sendToPage(tabId, {action, pair, style:prefs.style, text, autoSource:prefs.source === 'auto'});
 }
 
 chrome.commands.onCommand.addListener(async (command, tab) => {

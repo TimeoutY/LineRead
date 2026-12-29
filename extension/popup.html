@@ -24,12 +24,16 @@
     <svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2m4 0q-1 8-10 12M6 9q1 3.5 5 6m1 6 5-12 5 12m-8.5-4h7"/></svg>
     <span>正在检查…</span><kbd hidden></kbd>
   </button>
+  <button id="full" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H5V3h1Zm8 0v5h5M9 12h6m-6 4h6"/></svg>
+    <span>整页翻译 · 仅看译文</span>
+  </button>
   <progress hidden max="1"></progress>
   <div role="status" id="status"></div>
   <section>
     <div class="row">
-      <h2>译文样式</h2>
-      <div class="styles" role="group" aria-label="译文样式">
+      <h2>双语译文样式</h2>
+      <div class="styles" role="group" aria-label="双语译文样式">
         <button data-style="line">竖线</button><button data-style="tint">底色</button><button data-style="plain">纯文本</button>
       </div>
     </div>
