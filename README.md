@@ -7,7 +7,8 @@
   用 Chrome 内置模型在本机翻译，无需账号、API Key 或自建服务。
 </p>
 <p align="center">
-  <a href="https://github.com/TimeoutY/LineRead/archive/refs/heads/main.zip"><strong>下载 ZIP</strong></a>
+  <a href="https://github.com/TimeoutY/LineRead/releases/download/v1.1.0/LineRead-1.1.0.zip"><strong>下载 v1.1.0 安装包</strong></a>
+  · <a href="https://github.com/TimeoutY/LineRead/releases">版本记录</a>
   · <a href="#安装">安装</a>
   · <a href="#读一份-pdf">PDF 示例</a>
   · <a href="#离线与隐私">离线与隐私</a>
@@ -26,9 +27,9 @@
 
 需要 **桌面版 Google Chrome 138 或更高版本**。语言组合能否使用，取决于 Chrome 的模型支持和浏览器管理策略。
 
-1. [下载源码 ZIP](https://github.com/TimeoutY/LineRead/archive/refs/heads/main.zip) 并解压，把文件夹放在准备长期保留的位置。
+1. [下载插件安装包](https://github.com/TimeoutY/LineRead/releases/download/v1.1.0/LineRead-1.1.0.zip) 并解压，把文件夹放在准备长期保留的位置。
 2. 在 Chrome 地址栏输入 `chrome://extensions/`，打开右上角的「开发者模式」。
-3. 点击「加载已解压的扩展程序」，选择 **`LineRead-main/extension/`**。打开这个文件夹就能看到 `manifest.json`。
+3. 点击「加载已解压的扩展程序」，选择 解压后的 **`LineRead/`** 文件夹。打开这个文件夹就能看到 `manifest.json`。
 4. 从工具栏的拼图菜单固定「行间译」。安装后请保留该文件夹。
 
 **第一次翻译**　打开一篇英文文章，点击「行间译」。默认自动检测原文语言，译为简体中文。如果看到「准备语言包」，点击后在新标签页选择「开始准备」，保持准备页打开。Chrome 下载完成后，回到文章查看译文，必要时再点一次「翻译此页」。
@@ -82,7 +83,7 @@
 
 **如何更新？**
 
-下载新版并解压，替换原位置的 `extension/` 文件夹，在 `chrome://extensions/` 中点击行间译的重新加载按钮，再刷新需要翻译的网页。
+下载新版并解压，用新版 `LineRead/` 内的文件更新原先加载的扩展目录，在 `chrome://extensions/` 中点击行间译的重新加载按钮，再刷新需要翻译的网页。
 
 ## 源码与依赖
 
@@ -98,5 +99,9 @@ git clone https://github.com/TimeoutY/LineRead.git
 | [reader.js](extension/reader.js) · [auto.js](extension/auto.js) | 网页分段、动态内容、划词与自动翻译 |
 | [background.js](extension/background.js) · [engine.js](extension/engine.js) | 接收翻译请求，在扩展的离屏文档中调用本机模型 |
 | [pdf.js](extension/pdf.js) | 渲染原页、重组文本行、逐页翻译和同步滚动 |
+
+## 许可证
+
+行间译的原创代码和文档采用 [MIT 许可证](LICENSE)。
 
 随扩展分发的 [PDF.js](https://github.com/mozilla/pdf.js) 及字体保留各自的许可文件，详见 [Apache 2.0](extension/pdfjs/LICENSE)、[Foxit](extension/pdfjs/standard_fonts/LICENSE_FOXIT) 和 [Liberation](extension/pdfjs/standard_fonts/LICENSE_LIBERATION)。
