@@ -7,7 +7,7 @@
   用 Chrome 内置模型在本机翻译，无需账号、API Key 或自建服务。
 </p>
 <p align="center">
-  <a href="https://github.com/TimeoutY/LineRead/releases/download/v1.1.0/LineRead-1.1.0.zip"><strong>下载 v1.1.0 安装包</strong></a>
+  <a href="https://github.com/TimeoutY/LineRead/releases/latest"><strong>下载最新版</strong></a>
   · <a href="https://github.com/TimeoutY/LineRead/releases">版本记录</a>
   · <a href="#安装">安装</a>
   · <a href="#读一份-pdf">PDF 示例</a>
@@ -27,9 +27,9 @@
 
 需要 **桌面版 Google Chrome 138 或更高版本**。语言组合能否使用，取决于 Chrome 的模型支持和浏览器管理策略。
 
-1. [下载插件安装包](https://github.com/TimeoutY/LineRead/releases/download/v1.1.0/LineRead-1.1.0.zip) 并解压，把文件夹放在准备长期保留的位置。
+1. 打开[最新发布页](https://github.com/TimeoutY/LineRead/releases/latest)，在 **Assets** 中下载 `LineRead-版本号.zip`，解压到准备长期保留的位置。
 2. 在 Chrome 地址栏输入 `chrome://extensions/`，打开右上角的「开发者模式」。
-3. 点击「加载已解压的扩展程序」，选择 解压后的 **`LineRead/`** 文件夹。打开这个文件夹就能看到 `manifest.json`。
+3. 点击「加载已解压的扩展程序」，选择解压后的 **`LineRead/`** 文件夹。打开这个文件夹就能看到 `manifest.json`。
 4. 从工具栏的拼图菜单固定「行间译」。安装后请保留该文件夹。
 
 **第一次翻译**　打开一篇英文文章，点击「行间译」。默认自动检测原文语言，译为简体中文。如果看到「准备语言包」，点击后在新标签页选择「开始准备」，保持准备页打开。Chrome 下载完成后，回到文章查看译文，必要时再点一次「翻译此页」。
@@ -99,6 +99,17 @@ git clone https://github.com/TimeoutY/LineRead.git
 | [reader.js](extension/reader.js) · [auto.js](extension/auto.js) | 网页分段、动态内容、划词与自动翻译 |
 | [background.js](extension/background.js) · [engine.js](extension/engine.js) | 接收翻译请求，在扩展的离屏文档中调用本机模型 |
 | [pdf.js](extension/pdf.js) | 渲染原页、重组文本行、逐页翻译和同步滚动 |
+
+## 发布新版本
+
+将 [manifest.json](extension/manifest.json) 中的 `version` 更新为新版本号并提交。确认当前提交就是要发布的版本后，推送同版本的标签。例如，发布 `1.1.1` 时执行以下命令。
+
+```sh
+git tag v1.1.1
+git push origin v1.1.1
+```
+
+[发布工作流](https://github.com/TimeoutY/LineRead/actions/workflows/release.yml) 只响应 `v主版本.次版本.修订号` 格式的标签。版本匹配后，它会打包扩展、许可证和安装说明，生成发布说明，并将 `LineRead-1.1.1.zip` 附到对应的 GitHub Release。版本不匹配时会停止发布。
 
 ## 许可证
 

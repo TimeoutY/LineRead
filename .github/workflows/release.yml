@@ -1,0 +1,39 @@
+name: 发布行间译
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 核对版本并打包
+        run: |
+          version=$(jq -er '.version' extension/manifest.json)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::标签 $GITHUB_REF_NAME 与 manifest.json 中的版本 $version 不一致"
+            exit 1
+          fi
+
+          archive="LineRead-$version.zip"
+          git archive --format=zip --output="$archive" \
+            --add-file=安装与使用.md --prefix=LineRead/ --add-file=LICENSE HEAD:extension
+          unzip -tq "$archive"
+          echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
+
+      - name: 发布 Release 和安装包
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$ARCHIVE" \
+            --verify-tag --title "行间译 $GITHUB_REF_NAME" --generate-notes \
+            --notes "下载 **$ARCHIVE** 并解压。在 Chrome 扩展管理页开启开发者模式，点击「加载已解压的扩展程序」，选择包含 manifest.json 的 LineRead 文件夹。"
