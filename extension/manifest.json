@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "138",
   "name": "行间译 · 本地双语阅读",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "用 Chrome 原生模型在本机翻译网页、PDF 和选中的文字。保留原文与代码，支持按网站自动翻译。",
   "icons": {"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"},
   "action": {"default_popup":"popup.html","default_title":"行间译"},

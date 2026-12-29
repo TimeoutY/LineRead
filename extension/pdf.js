@@ -1,4 +1,4 @@
-import {getDocument, GlobalWorkerOptions} from './pdfjs/pdf.min.mjs';
+import {getDocument, GlobalWorkerOptions, VerbosityLevel} from './pdfjs/pdf.min.mjs';
 
 GlobalWorkerOptions.workerSrc = chrome.runtime.getURL('pdfjs/pdf.worker.min.mjs');
 const $ = id => document.getElementById(id);
@@ -178,9 +178,29 @@ async function show(n) {
   }
 }
 
+async function download(url, id) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (id !== generation) return;
+    try {
+      const response = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
+      if (response.ok) return await response.arrayBuffer();
+      if (attempt || ![408, 500, 502, 503, 504].includes(response.status)) {
+        throw Error('网站返回 HTTP ' + response.status);
+      }
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+      if (attempt) throw Error('网络连接失败或网站限制了文件访问');
+    }
+    if (id !== generation) return;
+    status('下载中断，正在重试…');
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+}
+
 async function load(file) {
   const id = ++generation;
   task?.destroy();
+  $('retry').hidden = true;
   cache.clear();
   pdf = null;
   number.disabled = $('prev').disabled = $('next').disabled = true;
@@ -200,14 +220,20 @@ async function load(file) {
       const url = new URL(tab.url);
       url.hash = '';
       name = url.hostname + ' / ' + decodeURIComponent(url.pathname.split('/').pop());
-      const response = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
-      if (!response.ok) throw Error('HTTP ' + response.status);
-      data = await response.arrayBuffer();
+      try {
+        data = await download(url, id);
+      } catch (error) {
+        if (id !== generation) return;
+        status('下载失败');
+        append(error.message + '。请重试，或保存 PDF 后点击右上角的「打开文件」。', 'error');
+        $('retry').hidden = false;
+        return;
+      }
     }
     if (id !== generation) return;
     $('name').textContent = $('name').title = name;
     document.title = '行间译 · ' + name;
-    task = getDocument({data, isEvalSupported:false, useWasm:false,
+    task = getDocument({data, isEvalSupported:false, useWasm:false, verbosity:VerbosityLevel.ERRORS,
       standardFontDataUrl:chrome.runtime.getURL('pdfjs/standard_fonts/')});
     const doc = await task.promise;
     if (id !== generation) return;
@@ -222,6 +248,7 @@ async function load(file) {
   }
 }
 
+$('retry').onclick = () => load();
 $('open').onclick = () => $('file').click();
 $('file').onchange = e => {
   if (e.target.files.length) load(e.target.files[0]);
